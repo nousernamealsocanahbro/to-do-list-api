@@ -1,7 +1,7 @@
 # To-do list
 A simple to-do list REST API built with FastAPI.
 
-![Picture of the FastAPI docs](./docs.png)
+![Picture of the FastAPI docs](/assets/docs.png)
 
 # Setup
 1. Install the dependencies:
