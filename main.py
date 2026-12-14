@@ -24,6 +24,14 @@ def get_session():
         yield session
     finally:
         session.close()
+        
+def is_task(task_id: int, session: Session) -> Task:
+    task = session.scalar(select(Task).where(Task.id == task_id))
+        
+    if not task:
+        raise HTTPException(status_code=404, detail="No task found with this id")
+    
+    return task
 
 @app.get("/", tags=["Get"])
 def root():
@@ -63,12 +71,9 @@ def create_task(task: TaskCreate, session: Session = Depends(get_session)):
     
     return db_task
 
-@app.put("tasks", response_model=TaskResponse, tags=["Update"])
+@app.put("/tasks", response_model=TaskResponse, tags=["Update"])
 def update_task(task_id: int, task: TaskCreate, session: Session = Depends(get_session)):
-    db_task = session.scalar(select(Task).where(Task.id == task_id))
-    
-    if not db_task:
-        raise HTTPException(status_code=404, detail="No task found with this id")
+    db_task = is_task(task_id, session)
         
     for key, value in task.model_dump().items():
         setattr(db_task, key, value)
@@ -80,10 +85,7 @@ def update_task(task_id: int, task: TaskCreate, session: Session = Depends(get_s
     
 @app.delete("/tasks", tags=["Remove"])
 def remove_task(task_id: int, session: Session = Depends(get_session)):
-    db_task = session.scalar(select(Task).where(Task.id == task_id))
-    
-    if not db_task:
-        raise HTTPException(status_code=404, detail="No task found with this id")
+    db_task = is_task(task_id, session)
     
     session.delete(db_task)
     session.commit()
